@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nhận diện Biển báo Giao thông - Traffic Sign Recognition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .upload-section {
+            margin-bottom: 30px;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-label {
+            display: block;
+            padding: 20px;
+            border: 3px dashed #667eea;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f8f9ff;
+        }
+
+        .file-input-label:hover {
+            background: #f0f2ff;
+            border-color: #764ba2;
+        }
+
+        .file-input-label.dragover {
+            background: #e8ebff;
+            border-color: #764ba2;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .file-name {
+            margin-top: 10px;
+            color: #666;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .image-preview {
+            margin: 20px 0;
+            text-align: center;
+            display: none;
+        }
+
+        .image-preview.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        .image-preview img {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 10px;
+            display: none;
+            background: #f8f9ff;
+            border: 2px solid #667eea;
+        }
+
+        .result.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .result-confidence {
+            font-size: 18px;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .top3-predictions {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .top3-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .prediction-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+
+        .prediction-item.top1 {
+            border-left-color: #4caf50;
+        }
+
+        .prediction-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .prediction-confidence {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .error {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fee;
+            border: 2px solid #f88;
+            border-radius: 8px;
+            color: #c33;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            margin-top: 20px;
+            display: none;
+            font-size: 16px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚦 Nhận diện Biển báo Giao thông</h1>
+        <p class="subtitle">Traffic Sign Recognition - Sử dụng mô hình CNN Deep Learning</p>
+
+        <div class="upload-section">
+            <div class="file-input-wrapper">
+                <label for="fileInput" class="file-input-label" id="fileLabel">
+                    <div style="font-size: 48px; margin-bottom: 10px;">📁</div>
+                    <div style="font-size: 16px; font-weight: 600; color: #667eea;">
+                        Click để chọn ảnh hoặc kéo thả ảnh vào đây
+                    </div>
+                    <div style="font-size: 12px; color: #999; margin-top: 5px;">
+                        Hỗ trợ: PNG, JPG, JPEG (tối đa 16MB)
+                    </div>
+                </label>
+                <input type="file" id="fileInput" accept="image/png,image/jpeg,image/jpg">
+            </div>
+            <div class="file-name" id="fileName"></div>
+        </div>
+
+        <div class="image-preview" id="imagePreview">
+            <img id="previewImage" src="" alt="Preview">
+        </div>
+
+        <button class="btn" id="predictBtn" disabled>🔍 Dự Đoán</button>
+
+        <div class="loading" id="loading">Đang xử lý</div>
+
+        <div class="error" id="error"></div>
+
+        <div class="result" id="result">
+            <div class="result-title" id="resultTitle"></div>
+            <div class="result-confidence" id="resultConfidence"></div>
+            <div class="top3-predictions" id="top3Predictions"></div>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const fileLabel = document.getElementById('fileLabel');
+        const fileName = document.getElementById('fileName');
+        const imagePreview = document.getElementById('imagePreview');
+        const previewImage = document.getElementById('previewImage');
+        const predictBtn = document.getElementById('predictBtn');
+        const loading = document.getElementById('loading');
+        const error = document.getElementById('error');
+        const result = document.getElementById('result');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultConfidence = document.getElementById('resultConfidence');
+        const top3Predictions = document.getElementById('top3Predictions');
+
+        let currentFilename = null;
+
+        // Drag and drop
+        fileLabel.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileLabel.classList.add('dragover');
+        });
+
+        fileLabel.addEventListener('dragleave', () => {
+            fileLabel.classList.remove('dragover');
+        });
+
+        fileLabel.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileLabel.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                handleFileSelect(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileSelect(e.target.files[0]);
+            }
+        });
+
+        function handleFileSelect(file) {
+            // Reset UI
+            error.classList.remove('show');
+            result.classList.remove('show');
+            predictBtn.disabled = true;
+
+            // Validate file
+            const validTypes = ['image/png', 'image/jpeg', 'image/jpg'];
+            if (!validTypes.includes(file.type)) {
+                showError('Định dạng file không hợp lệ. Vui lòng chọn file PNG, JPG hoặc JPEG.');
+                return;
+            }
+
+            if (file.size > 16 * 1024 * 1024) {
+                showError('File quá lớn. Vui lòng chọn file nhỏ hơn 16MB.');
+                return;
+            }
+
+            // Show file name
+            fileName.textContent = `📄 ${file.name}`;
+            currentFilename = file.name;
+
+            // Preview image
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImage.src = e.target.result;
+                imagePreview.classList.add('show');
+                predictBtn.disabled = false;
+            };
+            reader.readAsDataURL(file);
+
+            // Upload file
+            uploadFile(file);
+        }
+
+        async function uploadFile(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const json = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(json.error || 'Lỗi khi upload file');
+                }
+
+                currentFilename = json.filename;
+            } catch (err) {
+                showError(err.message);
+                predictBtn.disabled = true;
+            }
+        }
+
+        predictBtn.addEventListener('click', async () => {
+            if (!currentFilename) {
+                showError('Vui lòng chọn ảnh trước.');
+                return;
+            }
+
+            // Reset UI
+            error.classList.remove('show');
+            result.classList.remove('show');
+            loading.classList.add('show');
+            predictBtn.disabled = true;
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ filename: currentFilename })
+                });
+
+                const json = await response.json();
+
+                loading.classList.remove('show');
+                predictBtn.disabled = false;
+
+                if (!response.ok) {
+                    throw new Error(json.error || 'Có lỗi xảy ra');
+                }
+
+                // Hiển thị kết quả
+                resultTitle.textContent = `🚦 ${json.sign_name}`;
+                resultConfidence.textContent = `Độ tin cậy: ${(json.confidence * 100).toFixed(2)}%`;
+
+                // Hiển thị top 3 predictions
+                if (json.top3 && json.top3.length > 0) {
+                    let top3HTML = '<div class="top3-title">Top 3 dự đoán:</div>';
+                    json.top3.forEach((pred, index) => {
+                        const isTop1 = index === 0;
+                        top3HTML += `
+                            <div class="prediction-item ${isTop1 ? 'top1' : ''}">
+                                <div class="prediction-name">${pred.name}</div>
+                                <div class="prediction-confidence">Độ tin cậy: ${(pred.confidence * 100).toFixed(2)}%</div>
+                            </div>
+                        `;
+                    });
+                    top3Predictions.innerHTML = top3HTML;
+                } else {
+                    top3Predictions.innerHTML = '';
+                }
+
+                result.classList.add('show');
+
+            } catch (err) {
+                loading.classList.remove('show');
+                predictBtn.disabled = false;
+                showError(err.message);
+            }
+        });
+
+        function showError(message) {
+            error.textContent = message;
+            error.classList.add('show');
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+

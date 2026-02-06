@@ -1,0 +1,31 @@
+# Uploads folder
+uploads/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Model files (có thể rất lớn)
+*.h5
+*.keras
+*.pb
+saved_model/
+traffic_sign_model_savedmodel/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+Meta/
+Test/
+Train/
+*.png
+
+
